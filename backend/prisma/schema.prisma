@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  name           String
+  venue          String
+  category       String
+  description    String    @default("")
+  startsAt       DateTime
+  price          Float
+  totalSeats     Int
+  availableSeats Int
+  imageUrl       String    @default("")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  bookings       Booking[]
+
+  @@index([startsAt])
+  @@index([category])
+}
+
+model Booking {
+  id                String   @id @default(cuid())
+  bookingReference  String?  @unique
+  activeBookingKey  String?  @unique
+  userId            String
+  eventId           String
+  tickets           Int
+  unitPrice         Float
+  totalPrice        Float
+  attendeeName      String?
+  attendeeEmail     String?
+  attendeePhone     String?
+  attendeeNotes     String?
+  bookedAt          DateTime @default(now())
+  status            String   @default("CONFIRMED")
+  user              User     @relation(fields: [userId], references: [id])
+  event             Event    @relation(fields: [eventId], references: [id])
+
+  @@index([userId, bookedAt])
+  @@index([eventId])
+  @@index([userId, eventId, status])
+}
